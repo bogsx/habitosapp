@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tareas-pwa-v3';
+const CACHE_NAME = 'tareas-pwa-v4';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.png'];
 
 self.addEventListener('install', event => {
