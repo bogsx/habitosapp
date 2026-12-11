@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Mis Tareas</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2310b981'/%3E%3Cpath d='M18 33l10 10 18-22' fill='none' stroke='%23ffffff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --high: #ef4444;
+      --med: #f59e0b;
+      --low: #3b82f6;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 18px 16px 96px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+    }
+
+    h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
+    .date-label { color: var(--muted); font-size: 0.88rem; margin-top: 2px; text-transform: capitalize; }
+
+    .header-actions { display: flex; gap: 8px; }
+    .icon-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    /* Barra de progreso */
+    .progress-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      margin-bottom: 8px;
+      color: var(--muted);
+    }
+    .progress-top strong { color: var(--text); }
+    .progress-track {
+      height: 8px;
+      background: #0f172a;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    /* Filtros y orden */
+    .controls {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+    .controls::-webkit-scrollbar { display: none; }
+
+    .chip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 7px 12px;
+      border-radius: 99px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+
+    .sort-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .sort-btn {
+      background: none;
+      border: none;
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Lista de tareas */
+    .task-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .task-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--low);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: opacity 0.2s;
+    }
+    .task-card.p-high { border-left-color: var(--high); }
+    .task-card.p-med  { border-left-color: var(--med); }
+    .task-card.p-low  { border-left-color: var(--low); }
+
+    .task-card.done { opacity: 0.5; }
+    .task-card.done .task-title { text-decoration: line-through; color: var(--muted); }
+
+    .check-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: 2px solid var(--muted);
+      background: transparent;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      color: #fff;
+      font-size: 0.95rem;
+    }
+    .task-card.done .check-btn {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .task-body { flex: 1; min-width: 0; cursor: pointer; }
+    .task-title {
+      font-size: 0.98rem;
+      font-weight: 500;
+      line-height: 1.3;
+      word-break: break-word;
+    }
+    .task-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .badge {
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: #0f172a;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .badge.cyclic { color: #34d399; border-color: rgba(16,185,129,0.35); }
+    .badge.time   { color: #e2e8f0; }
+    .badge.b-high { color: #fca5a5; border-color: rgba(239,68,68,0.4); }
+    .badge.b-med  { color: #fcd34d; border-color: rgba(245,158,11,0.4); }
+    .badge.b-low  { color: #93c5fd; border-color: rgba(59,130,246,0.4); }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 36px 16px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    /* Botón flotante */
+    .fab {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      font-size: 2rem;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 24px rgba(16,185,129,0.35);
+      cursor: pointer;
+      z-index: 10;
+    }
+    .fab:active { transform: scale(0.95); }
+
+    /* Modales */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.75);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      border-radius: 20px 20px 0 0;
+      width: 100%;
+      max-width: 600px;
+      max-height: 86vh;
+      overflow-y: auto;
+      padding: 20px 18px 28px;
+      animation: slideUp 0.18s ease-out;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .modal h2 { font-size: 1.15rem; }
+    .close-x {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"], input[type="time"] {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-size: 0.98rem;
+      outline: none;
+    }
+    input:focus { border-color: var(--accent); }
+
+    .seg-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .seg-group.three { grid-template-columns: 1fr 1fr 1fr; }
+
+    .seg-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 10px 8px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .seg-btn.active { border-color: var(--accent); color: var(--text); background: rgba(16,185,129,0.15); }
+    .seg-btn.active.p-high { border-color: var(--high); background: rgba(239,68,68,0.15); color: #fca5a5; }
+    .seg-btn.active.p-med  { border-color: var(--med);  background: rgba(245,158,11,0.15); color: #fcd34d; }
+    .seg-btn.active.p-low  { border-color: var(--low);  background: rgba(59,130,246,0.15); color: #93c5fd; }
+
+    .time-row { display: flex; gap: 8px; }
+    .clear-time {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      white-space: nowrap;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .btn {
+      flex: 1;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-secondary { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: rgba(239,68,68,0.15); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); flex: 0.6; }
+
+    .backup-actions { display: flex; flex-direction: column; gap: 10px; }
+
+    /* Estadísticas e Historial */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 9px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+
+    .alert-card {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .alert-card.ok {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+    .alert-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #fca5a5;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .alert-card.ok .alert-label { color: #34d399; }
+    .alert-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 4px; }
+    .alert-sub { font-size: 0.82rem; color: var(--muted); }
+
+    .stat-row {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    .stat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .stat-name { font-size: 0.92rem; font-weight: 600; }
+    .stat-pct { font-size: 0.82rem; font-weight: 700; color: var(--accent); }
+    .stat-nums {
+      display: flex;
+      gap: 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .stat-nums .fail { color: #fca5a5; }
+    .stat-nums .pass { color: #34d399; }
+    .mini-track {
+      height: 6px;
+      background: var(--card);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .mini-fill { height: 100%; background: var(--accent); }
+
+    .history-day { margin-bottom: 16px; }
+    .history-date {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: capitalize;
+      margin-bottom: 8px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-bottom: 6px;
+      font-size: 0.88rem;
+    }
+    .history-item.missed-item {
+      border-color: rgba(239,68,68,0.3);
+      color: #fca5a5;
+    }
+    .history-time { font-size: 0.75rem; color: var(--muted); white-space: nowrap; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <h1>Mis Tareas</h1>
+      <div class="date-label" id="dateLabel"></div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="statsBtn" title="Registro y estadísticas">📊</button>
+      <button class="icon-btn" id="settingsBtn" title="Opciones y respaldo">⚙️</button>
+    </div>
+  </header>
+
+  <section class="progress-box">
+    <div class="progress-top">
+      <span>Progreso de hoy</span>
+      <strong id="progressText">0 / 0</strong>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </section>
+
+  <div class="controls" id="filterBar">
+    <button class="chip active" data-filter="all">Todas</button>
+    <button class="chip" data-filter="pending">Pendientes</button>
+    <button class="chip" data-filter="cyclic">Diarias</button>
+    <button class="chip" data-filter="once">Únicas</button>
+    <button class="chip" data-filter="high">Alta prioridad</button>
+  </div>
+
+  <div class="sort-bar">
+    <span id="countLabel">0 tareas</span>
+    <button class="sort-btn" id="sortBtn">Orden: Horario ⇅</button>
+  </div>
+
+  <main class="task-list" id="taskList"></main>
+
+  <button class="fab" id="addBtn" aria-label="Nueva tarea">+</button>
+
+  <!-- Modal Crear / Editar -->
+  <div class="modal-backdrop" id="taskModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">Nueva tarea</h2>
+        <button class="close-x" id="closeTaskX">✕</button>
+      </div>
+      <form id="taskForm">
+        <input type="hidden" id="taskId">
+
+        <div class="field">
+          <label for="titleInput">¿Qué tienes que hacer?</label>
+          <input type="text" id="titleInput" placeholder="Ej: Revisar pedidos, leer 20 min..." required autocomplete="off">
+        </div>
+
+        <div class="field">
+          <label>Frecuencia</label>
+          <div class="seg-group">
+            <button type="button" class="seg-btn active" data-cyclic="true">🔁 Diaria (cíclica)</button>
+            <button type="button" class="seg-btn" data-cyclic="false">📌 Solo una vez</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Importancia</label>
+          <div class="seg-group three">
+            <button type="button" class="seg-btn p-high" data-priority="high">Alta</button>
+            <button type="button" class="seg-btn p-med active" data-priority="med">Media</button>
+            <button type="button" class="seg-btn p-low" data-priority="low">Baja</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="timeInput">Horario (opcional)</label>
+          <div class="time-row">
+            <input type="time" id="timeInput">
+            <button type="button" class="clear-time" id="clearTimeBtn">Sin hora</button>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-danger" id="deleteBtn" style="display:none;">Borrar</button>
+          <button type="button" class="btn btn-secondary" id="cancelBtn">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Estadísticas e Historial -->
+  <div class="modal-backdrop" id="statsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Registro y Rendimiento</h2>
+        <button class="close-x" id="closeStatsBtn">✕</button>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="stats">📉 Fallos y rachas</button>
+        <button class="tab-btn" data-tab="history">✅ Historial</button>
+      </div>
+      <div id="statsContent"></div>
+    </div>
+  </div>
+
+  <!-- Modal Opciones / Respaldo -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Opciones y respaldo</h2>
+        <button class="close-x" id="closeSettingsBtn">✕</button>
+      </div>
+      <div class="backup-actions">
+        <button class="btn btn-secondary" id="resetDailyBtn">🔁 Desmarcar diarias de hoy</button>
+        <button class="btn btn-secondary" id="exportBtn">⬇️ Exportar respaldo completo (JSON)</button>
+        <button class="btn btn-secondary" id="importBtn">⬆️ Importar respaldo (JSON)</button>
+        <input type="file" id="importFile" accept=".json" style="display:none;">
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'mis_tareas_data_v1';
+    const LOGS_KEY = 'mis_tareas_logs_v1';
+    const DATE_KEY = 'mis_tareas_last_date_v1';
+
+    let tasks = [];
+    let logs = {}; // { 'YYYY-MM-DD': { completed: [{id, title, cyclic, at}], missed: [{id, title}] } }
+    let currentFilter = 'all';
+    let sortMode = 'time';
+    let currentStatsTab = 'stats';
+
+    let formCyclic = true;
+    let formPriority = 'med';
+
+    const priorityWeight = { high: 1, med: 2, low: 3 };
+    const priorityLabels = { high: 'Alta', med: 'Media', low: 'Baja' };
+
+    function getDateKey(date = new Date()) {
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    }
+
+    function parseDateKey(key) {
+      const [y, m, d] = key.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function getNowTime() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function ensureLogDay(dateKey) {
+      if (!logs[dateKey]) logs[dateKey] = { completed: [], missed: [] };
+      return logs[dateKey];
+    }
+
+    function updateDateHeader() {
+      const str = new Date().toLocaleDateString('es-CL', {
+        weekday: 'long', day: 'numeric', month: 'long'
+      });
+      document.getElementById('dateLabel').textContent = str;
+    }
+
+    function loadData() {
+      try { tasks = JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch { tasks = []; }
+      try { logs = JSON.parse(localStorage.getItem(LOGS_KEY)) || {}; } catch { logs = {}; }
+      checkDailyReset();
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+      localStorage.setItem(LOGS_KEY, JSON.stringify(logs));
+      localStorage.setItem(DATE_KEY, getDateKey());
+    }
+
+    function checkDailyReset() {
+      const today = getDateKey();
+      const lastDate = localStorage.getItem(DATE_KEY);
+
+      if (lastDate && lastDate < today) {
+        // 1) Cerrar el último día registrado: diarias sin hacer = falladas
+        const lastDayLog = ensureLogDay(lastDate);
+        tasks.filter(t => t.cyclic && !t.done).forEach(t => {
+          if (!lastDayLog.missed.some(m => m.id === t.id)) {
+            lastDayLog.missed.push({ id: t.id, title: t.title });
+          }
+        });
+
+        // 2) Si pasaron días completos sin abrir la app, registrar las diarias como falladas esos días
+        const cursor = parseDateKey(lastDate);
+        cursor.setDate(cursor.getDate() + 1);
+        let guard = 0;
+        while (getDateKey(cursor) < today && guard < 60) {
+          const k = getDateKey(cursor);
+          const dayLog = ensureLogDay(k);
+          tasks.filter(t => t.cyclic && (!t.createdAt || t.createdAt <= k)).forEach(t => {
+            if (!dayLog.missed.some(m => m.id === t.id)) {
+              dayLog.missed.push({ id: t.id, title: t.title });
+            }
+          });
+          cursor.setDate(cursor.getDate() + 1);
+          guard++;
+        }
+
+        // 3) Reiniciar diarias y limpiar únicas completadas
+        tasks = tasks
+          .filter(t => t.cyclic || !t.done)
+          .map(t => t.cyclic ? { ...t, done: false } : t);
+
+        saveData();
+      } else if (!lastDate) {
+        localStorage.setItem(DATE_KEY, today);
+      }
+    }
+
+    function render() {
+      updateDateHeader();
+
+      const total = tasks.length;
+      const completed = tasks.filter(t => t.done).length;
+      const pct = total ? Math.round((completed / total) * 100) : 0;
+      document.getElementById('progressText').textContent = `${completed} / ${total} (${pct}%)`;
+      document.getElementById('progressFill').style.width = `${pct}%`;
+
+      let visible = tasks.filter(t => {
+        if (currentFilter === 'pending') return !t.done;
+        if (currentFilter === 'cyclic') return t.cyclic;
+        if (currentFilter === 'once') return !t.cyclic;
+        if (currentFilter === 'high') return t.priority === 'high';
+        return true;
+      });
+
+      visible.sort((a, b) => {
+        if (a.done !== b.done) return a.done ? 1 : -1;
+        if (sortMode === 'time') {
+          if (a.time && b.time) return a.time.localeCompare(b.time);
+          if (a.time) return -1;
+          if (b.time) return 1;
+          return priorityWeight[a.priority] - priorityWeight[b.priority];
+        } else {
+          const pDiff = priorityWeight[a.priority] - priorityWeight[b.priority];
+          if (pDiff !== 0) return pDiff;
+          if (a.time && b.time) return a.time.localeCompare(b.time);
+          if (a.time) return -1;
+          if (b.time) return 1;
+          return 0;
+        }
+      });
+
+      document.getElementById('countLabel').textContent = `${visible.length} ${visible.length === 1 ? 'tarea' : 'tareas'}`;
+      const list = document.getElementById('taskList');
+
+      if (!visible.length) {
+        list.innerHTML = `<div class="empty">No hay tareas en esta vista.<br>Toca <strong>+</strong> para agregar una.</div>`;
+        return;
+      }
+
+      list.innerHTML = visible.map(t => `
+        <article class="task-card p-${t.priority} ${t.done ? 'done' : ''}">
+          <button class="check-btn" onclick="toggleTask('${t.id}')" aria-label="Marcar completada">
+            ${t.done ? '✓' : ''}
+          </button>
+          <div class="task-body" onclick="openEditModal('${t.id}')">
+            <div class="task-title">${escapeHtml(t.title)}</div>
+            <div class="task-meta">
+              ${t.time ? `<span class="badge time">🕒 ${t.time}</span>` : ''}
+              <span class="badge ${t.cyclic ? 'cyclic' : ''}">${t.cyclic ? '🔁 Diaria' : '📌 Única'}</span>
+              <span class="badge b-${t.priority}">${priorityLabels[t.priority]}</span>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    window.toggleTask = function(id) {
+      const t = tasks.find(x => x.id === id);
+      if (!t) return;
+      t.done = !t.done;
+
+      const todayLog = ensureLogDay(getDateKey());
+      if (t.done) {
+        if (!todayLog.completed.some(c => c.id === t.id)) {
+          todayLog.completed.push({
+            id: t.id,
+            title: t.title,
+            cyclic: t.cyclic,
+            at: getNowTime()
+          });
+        }
+      } else {
+        todayLog.completed = todayLog.completed.filter(c => c.id !== t.id);
+      }
+
+      saveData();
+      render();
+    };
+
+    // --- Estadísticas e Historial ---
+    function renderStatsModal() {
+      const container = document.getElementById('statsContent');
+
+      if (currentStatsTab === 'stats') {
+        const statsMap = {};
+
+        // Inicializar con las tareas diarias actuales
+        tasks.filter(t => t.cyclic).forEach(t => {
+          statsMap[t.id] = { id: t.id, title: t.title, done: 0, missed: 0 };
+        });
+
+        // Recorrer historial completo
+        Object.values(logs).forEach(day => {
+          (day.completed || []).forEach(c => {
+            if (!c.cyclic) return;
+            if (!statsMap[c.id]) statsMap[c.id] = { id: c.id, title: c.title, done: 0, missed: 0 };
+            statsMap[c.id].done++;
+          });
+          (day.missed || []).forEach(m => {
+            if (!statsMap[m.id]) statsMap[m.id] = { id: m.id, title: m.title, done: 0, missed: 0 };
+            statsMap[m.id].missed++;
+          });
+        });
+
+        const list = Object.values(statsMap).sort((a, b) => {
+          if (b.missed !== a.missed) return b.missed - a.missed;
+          return a.done - b.done;
+        });
+
+        const totalCompletedAll = Object.values(logs).reduce((acc, d) => acc + (d.completed ? d.completed.length : 0), 0);
+
+        if (!list.length) {
+          container.innerHTML = `<div class="empty">Agrega tareas <strong>Diarias</strong> para medir tu cumplimiento.<br><br>Total completadas históricas: <strong>${totalCompletedAll}</strong></div>`;
+          return;
+        }
+
+        const worst = list[0];
+        let alertHtml = '';
+        if (worst.missed > 0) {
+          const totalAttempts = worst.done + worst.missed;
+          const failPct = Math.round((worst.missed / totalAttempts) * 100);
+          alertHtml = `
+            <div class="alert-card">
+              <div class="alert-label">⚠️ La que más estás fallando</div>
+              <div class="alert-title">${escapeHtml(worst.title)}</div>
+              <div class="alert-sub">Fallada <strong>${worst.missed} ${worst.missed === 1 ? 'vez' : 'veces'}</strong> (${failPct}% de los días registrados)</div>
+            </div>
+          `;
+        } else {
+          alertHtml = `
+            <div class="alert-card ok">
+              <div class="alert-label">✅ Sin fallos registrados</div>
+              <div class="alert-title">Vas invicto con tus tareas diarias</div>
+              <div class="alert-sub">Los fallos se registran automáticamente al cambiar de día si alguna diaria queda sin marcar.</div>
+            </div>
+          `;
+        }
+
+        const rowsHtml = list.map(item => {
+          const total = item.done + item.missed;
+          const pct = total ? Math.round((item.done / total) * 100) : 0;
+          return `
+            <div class="stat-row">
+              <div class="stat-top">
+                <span class="stat-name">${escapeHtml(item.title)}</span>
+                <span class="stat-pct">${total ? pct + '%' : 'Sin datos'}</span>
+              </div>
+              <div class="stat-nums">
+                <span class="fail">❌ ${item.missed} falladas</span>
+                <span class="pass">✅ ${item.done} cumplidas</span>
+              </div>
+              <div class="mini-track">
+                <div class="mini-fill" style="width:${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        container.innerHTML = `
+          ${alertHtml}
+          <div style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;">
+            Ranking de tareas diarias (más falladas primero) · Total cumplidas: <strong>${totalCompletedAll}</strong>
+          </div>
+          ${rowsHtml}
+        `;
+      } else {
+        // Pestaña Historial
+        const dates = Object.keys(logs).sort((a, b) => b.localeCompare(a));
+        const nonEmptyDates = dates.filter(d => (logs[d].completed?.length || 0) > 0 || (logs[d].missed?.length || 0) > 0);
+
+        if (!nonEmptyDates.length) {
+          container.innerHTML = `<div class="empty">Todavía no hay tareas registradas en el historial.<br>Marca tu primera tarea como lista para verla aquí.</div>`;
+          return;
+        }
+
+        const todayKey = getDateKey();
+        container.innerHTML = nonEmptyDates.map(dateKey => {
+          const day = logs[dateKey];
+          const label = dateKey === todayKey
+            ? 'Hoy'
+            : parseDateKey(dateKey).toLocaleDateString('es-CL', { weekday: 'short', day: 'numeric', month: 'short' });
+
+          const doneHtml = (day.completed || []).slice().reverse().map(c => `
+            <div class="history-item">
+              <span>✅ ${escapeHtml(c.title)} ${c.cyclic ? '<span style="color:#34d399;font-size:0.75rem;">(Diaria)</span>' : ''}</span>
+              <span class="history-time">${c.at || ''}</span>
+            </div>
+          `).join('');
+
+          const missedHtml = (day.missed || []).map(m => `
+            <div class="history-item missed-item">
+              <span>❌ ${escapeHtml(m.title)}</span>
+              <span class="history-time">Fallada</span>
+            </div>
+          `).join('');
+
+          return `
+            <div class="history-day">
+              <div class="history-date">
+                <span>${label}</span>
+                <span>${day.completed.length} cumplidas${day.missed.length ? ' · ' + day.missed.length + ' falladas' : ''}</span>
+              </div>
+              ${doneHtml}
+              ${missedHtml}
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    const statsModal = document.getElementById('statsModal');
+    document.getElementById('statsBtn').addEventListener('click', () => {
+      renderStatsModal();
+      statsModal.classList.add('open');
+    });
+    document.getElementById('closeStatsBtn').addEventListener('click', () => statsModal.classList.remove('open'));
+    statsModal.addEventListener('click', e => { if (e.target === statsModal) statsModal.classList.remove('open'); });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentStatsTab = btn.dataset.tab;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+        renderStatsModal();
+      });
+    });
+
+    // --- Modal Crear / Editar ---
+    const taskModal = document.getElementById('taskModal');
+    const titleInput = document.getElementById('titleInput');
+    const timeInput = document.getElementById('timeInput');
+    const taskIdInput = document.getElementById('taskId');
+    const deleteBtn = document.getElementById('deleteBtn');
+
+    function syncFormButtons() {
+      document.querySelectorAll('[data-cyclic]').forEach(btn => {
+        btn.classList.toggle('active', String(formCyclic) === btn.dataset.cyclic);
+      });
+      document.querySelectorAll('[data-priority]').forEach(btn => {
+        btn.classList.toggle('active', formPriority === btn.dataset.priority);
+      });
+    }
+
+    function openNewModal() {
+      document.getElementById('modalTitle').textContent = 'Nueva tarea';
+      taskIdInput.value = '';
+      titleInput.value = '';
+      timeInput.value = '';
+      formCyclic = true;
+      formPriority = 'med';
+      deleteBtn.style.display = 'none';
+      syncFormButtons();
+      taskModal.classList.add('open');
+      setTimeout(() => titleInput.focus(), 120);
+    }
+
+    window.openEditModal = function(id) {
+      const t = tasks.find(x => x.id === id);
+      if (!t) return;
+      document.getElementById('modalTitle').textContent = 'Editar tarea';
+      taskIdInput.value = t.id;
+      titleInput.value = t.title;
+      timeInput.value = t.time || '';
+      formCyclic = t.cyclic;
+      formPriority = t.priority;
+      deleteBtn.style.display = 'block';
+      syncFormButtons();
+      taskModal.classList.add('open');
+    };
+
+    function closeTaskModal() { taskModal.classList.remove('open'); }
+
+    document.getElementById('addBtn').addEventListener('click', openNewModal);
+    document.getElementById('cancelBtn').addEventListener('click', closeTaskModal);
+    document.getElementById('closeTaskX').addEventListener('click', closeTaskModal);
+    taskModal.addEventListener('click', e => { if (e.target === taskModal) closeTaskModal(); });
+
+    document.querySelectorAll('[data-cyclic]').forEach(btn => {
+      btn.addEventListener('click', () => { formCyclic = btn.dataset.cyclic === 'true'; syncFormButtons(); });
+    });
+    document.querySelectorAll('[data-priority]').forEach(btn => {
+      btn.addEventListener('click', () => { formPriority = btn.dataset.priority; syncFormButtons(); });
+    });
+    document.getElementById('clearTimeBtn').addEventListener('click', () => { timeInput.value = ''; });
+
+    document.getElementById('taskForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const title = titleInput.value.trim();
+      if (!title) return;
+
+      const id = taskIdInput.value;
+      const time = timeInput.value || '';
+
+      if (id) {
+        const t = tasks.find(x => x.id === id);
+        if (t) {
+          t.title = title;
+          t.cyclic = formCyclic;
+          t.priority = formPriority;
+          t.time = time;
+        }
+      } else {
+        tasks.push({
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          title,
+          cyclic: formCyclic,
+          priority: formPriority,
+          time,
+          done: false,
+          createdAt: getDateKey()
+        });
+      }
+
+      saveData();
+      closeTaskModal();
+      render();
+    });
+
+    deleteBtn.addEventListener('click', () => {
+      const id = taskIdInput.value;
+      if (!id) return;
+      tasks = tasks.filter(x => x.id !== id);
+      saveData();
+      closeTaskModal();
+      render();
+    });
+
+    // Filtros y orden
+    document.getElementById('filterBar').addEventListener('click', e => {
+      const btn = e.target.closest('.chip');
+      if (!btn) return;
+      currentFilter = btn.dataset.filter;
+      document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c === btn));
+      render();
+    });
+
+    document.getElementById('sortBtn').addEventListener('click', () => {
+      sortMode = sortMode === 'time' ? 'priority' : 'time';
+      document.getElementById('sortBtn').textContent =
+        sortMode === 'time' ? 'Orden: Horario ⇅' : 'Orden: Prioridad ⇅';
+      render();
+    });
+
+    // Modal ajustes y respaldo
+    const settingsModal = document.getElementById('settingsModal');
+    document.getElementById('settingsBtn').addEventListener('click', () => settingsModal.classList.add('open'));
+    document.getElementById('closeSettingsBtn').addEventListener('click', () => settingsModal.classList.remove('open'));
+    settingsModal.addEventListener('click', e => { if (e.target === settingsModal) settingsModal.classList.remove('open'); });
+
+    document.getElementById('resetDailyBtn').addEventListener('click', () => {
+      const todayLog = ensureLogDay(getDateKey());
+      const cyclicIds = new Set(tasks.filter(t => t.cyclic).map(t => t.id));
+      todayLog.completed = todayLog.completed.filter(c => !cyclicIds.has(c.id));
+      tasks = tasks.map(t => t.cyclic ? { ...t, done: false } : t);
+      saveData();
+      settingsModal.classList.remove('open');
+      render();
+    });
+
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const payload = { tasks, logs };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `respaldo-tareas-${getDateKey()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    const importFile = document.getElementById('importFile');
+    document.getElementById('importBtn').addEventListener('click', () => importFile.click());
+    importFile.addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (Array.isArray(parsed)) {
+            tasks = parsed;
+          } else if (parsed && Array.isArray(parsed.tasks)) {
+            tasks = parsed.tasks;
+            logs = parsed.logs || {};
+          } else {
+            throw new Error();
+          }
+          saveData();
+          settingsModal.classList.remove('open');
+          render();
+        } catch {
+          alert('Archivo JSON inválido.');
+        }
+      };
+      reader.readAsText(file);
+      importFile.value = '';
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        checkDailyReset();
+        render();
+      }
+    });
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+
+    loadData();
+    render();
+  </script>
+</body>
+</html>
