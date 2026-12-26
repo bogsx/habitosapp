@@ -19,6 +19,7 @@
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #10b981;
+      --accent-glow: rgba(16, 185, 129, 0.35);
       --high: #ef4444;
       --med: #f59e0b;
       --low: #3b82f6;
@@ -41,7 +42,7 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
@@ -61,33 +62,151 @@
       font-size: 1rem;
     }
 
-    /* Barra de progreso */
+    /* Panel de progreso completo */
     .progress-box {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 12px 14px;
+      padding: 14px;
       margin-bottom: 14px;
     }
     .progress-top {
       display: flex;
       justify-content: space-between;
-      font-size: 0.85rem;
+      align-items: center;
+      gap: 8px;
       margin-bottom: 8px;
+    }
+    .progress-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .streak-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fcd34d;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .streak-pill.cold {
+      background: var(--bg);
+      border-color: var(--border);
       color: var(--muted);
     }
-    .progress-top strong { color: var(--text); }
+    .progress-top strong {
+      font-size: 0.92rem;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
     .progress-track {
-      height: 8px;
+      height: 10px;
       background: #0f172a;
       border-radius: 99px;
       overflow: hidden;
+      margin-bottom: 12px;
     }
     .progress-fill {
       height: 100%;
-      background: var(--accent);
+      background: linear-gradient(90deg, #059669, #10b981);
       width: 0%;
-      transition: width 0.25s ease;
+      transition: width 0.3s ease;
+    }
+    .progress-fill.complete {
+      background: linear-gradient(90deg, #10b981, #34d399);
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    /* Sub-métricas */
+    .sub-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .metric-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 9px;
+    }
+    .metric-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      margin-bottom: 5px;
+    }
+    .metric-label { color: var(--muted); font-weight: 500; }
+    .metric-val { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .metric-track {
+      height: 5px;
+      background: var(--card);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .metric-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.3s ease, background 0.2s ease;
+    }
+    .metric-fill.high-pending { background: var(--high); }
+    .metric-fill.mid { background: var(--med); }
+    .metric-fill.low { background: var(--low); }
+
+    /* Bloque de mensaje / afirmación */
+    .mindset-box {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 10px;
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.2s, background 0.15s;
+    }
+    .mindset-box:active { background: var(--bg); }
+    .mindset-box.phase-start { border-left-color: var(--low); }
+    .mindset-box.phase-mid   { border-left-color: var(--med); }
+    .mindset-box.phase-close { border-left-color: var(--accent); }
+    .mindset-box.phase-done  { border-left-color: #34d399; background: rgba(16, 185, 129, 0.08); }
+    .mindset-box.phase-aff   { border-left-color: #e2e8f0; }
+
+    .mindset-tag {
+      font-size: 0.66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .mindset-box.phase-done .mindset-tag { color: #34d399; }
+    .mindset-box.phase-aff  .mindset-tag { color: #cbd5e1; }
+    .mindset-text {
+      font-size: 0.84rem;
+      line-height: 1.38;
+      color: #e2e8f0;
+      font-weight: 500;
+    }
+    .mindset-refresh {
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding-top: 2px;
+      flex-shrink: 0;
     }
 
     /* Filtros y orden */
@@ -263,11 +382,13 @@
       color: var(--muted);
       border: 1px solid var(--border);
     }
-    .badge.cyclic { color: #34d399; border-color: rgba(16,185,129,0.35); }
-    .badge.time   { color: #e2e8f0; }
-    .badge.b-high { color: #fca5a5; border-color: rgba(239,68,68,0.4); }
-    .badge.b-med  { color: #fcd34d; border-color: rgba(245,158,11,0.4); }
-    .badge.b-low  { color: #93c5fd; border-color: rgba(59,130,246,0.4); }
+    .badge.cyclic   { color: #34d399; border-color: rgba(16,185,129,0.35); }
+    .badge.time     { color: #e2e8f0; }
+    .badge.due      { color: #c4b5fd; border-color: rgba(139,92,246,0.4); }
+    .badge.overdue  { color: #fca5a5; border-color: rgba(239,68,68,0.55); background: rgba(239,68,68,0.12); font-weight: 600; }
+    .badge.b-high   { color: #fca5a5; border-color: rgba(239,68,68,0.4); }
+    .badge.b-med    { color: #fcd34d; border-color: rgba(245,158,11,0.4); }
+    .badge.b-low    { color: #93c5fd; border-color: rgba(59,130,246,0.4); }
 
     .empty {
       text-align: center;
@@ -352,7 +473,7 @@
       margin-bottom: 6px;
     }
 
-    input[type="text"], input[type="time"] {
+    input[type="text"], input[type="time"], input[type="date"] {
       width: 100%;
       background: var(--bg);
       border: 1px solid var(--border);
@@ -361,6 +482,7 @@
       border-radius: 10px;
       font-size: 0.98rem;
       outline: none;
+      color-scheme: dark;
     }
     input:focus { border-color: var(--accent); }
 
@@ -474,6 +596,68 @@
     .profile-title { font-size: 1.12rem; font-weight: 700; margin-bottom: 4px; }
     .profile-sub { font-size: 0.83rem; color: var(--muted); line-height: 1.4; }
 
+    /* Gráfico 7 días */
+    .week-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .week-title {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .week-title strong { color: var(--text); }
+    .week-bars {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      align-items: end;
+      height: 82px;
+    }
+    .week-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+    .week-pct {
+      font-size: 0.65rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .week-bar-track {
+      width: 100%;
+      max-width: 24px;
+      height: 46px;
+      background: var(--card);
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+    }
+    .week-bar-fill {
+      width: 100%;
+      background: var(--accent);
+      border-radius: 6px 6px 0 0;
+      transition: height 0.3s ease;
+    }
+    .week-bar-fill.mid { background: var(--med); }
+    .week-bar-fill.bad { background: var(--high); }
+    .week-day {
+      font-size: 0.7rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    .week-col.is-today .week-day { color: var(--accent); }
+
     .streak-alert {
       background: rgba(239, 68, 68, 0.1);
       border: 1px solid rgba(239, 68, 68, 0.35);
@@ -567,20 +751,56 @@
 
   <section class="progress-box">
     <div class="progress-top">
-      <span>Progreso de hoy</span>
-      <strong id="progressText">0 / 0</strong>
+      <div class="progress-title-row">
+        <span>Progreso de hoy</span>
+        <span class="streak-pill cold" id="streakPill">🔥 0d</span>
+      </div>
+      <strong id="progressText">0 / 0 (0%)</strong>
     </div>
     <div class="progress-track">
       <div class="progress-fill" id="progressFill"></div>
     </div>
+
+    <div class="sub-metrics">
+      <div class="metric-card">
+        <div class="metric-head">
+          <span class="metric-label">Diarias</span>
+          <span class="metric-val" id="mCyclicVal">0/0</span>
+        </div>
+        <div class="metric-track"><div class="metric-fill" id="mCyclicFill"></div></div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-head">
+          <span class="metric-label">Alta</span>
+          <span class="metric-val" id="mHighVal">0/0</span>
+        </div>
+        <div class="metric-track"><div class="metric-fill" id="mHighFill"></div></div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-head">
+          <span class="metric-label">Ritmo 7d</span>
+          <span class="metric-val" id="mWeekVal">--</span>
+        </div>
+        <div class="metric-track"><div class="metric-fill" id="mWeekFill"></div></div>
+      </div>
+    </div>
+
+    <div class="mindset-box" id="mindsetBox" title="Toca para ver otro mensaje o afirmación">
+      <div>
+        <div class="mindset-tag" id="mindsetTag">ENFOQUE</div>
+        <div class="mindset-text" id="mindsetText"></div>
+      </div>
+      <span class="mindset-refresh">↻</span>
+    </div>
   </section>
 
   <div class="controls" id="filterBar">
-    <button class="chip active" data-filter="all">Todas</button>
+    <button class="chip active" data-filter="all">Hoy</button>
     <button class="chip" data-filter="pending">Pendientes</button>
     <button class="chip" data-filter="cyclic">Diarias</button>
     <button class="chip" data-filter="once">Únicas</button>
-    <button class="chip" data-filter="high">Alta prioridad</button>
+    <button class="chip" data-filter="high">Alta</button>
+    <button class="chip" data-filter="upcoming" id="upcomingChip">📅 Próximas</button>
   </div>
 
   <div class="sort-bar">
@@ -604,7 +824,7 @@
 
         <div class="field">
           <label for="titleInput">¿Qué tienes que hacer?</label>
-          <input type="text" id="titleInput" placeholder="Ej: Ordenar escritorio, revisar pedidos..." required autocomplete="off">
+          <input type="text" id="titleInput" placeholder="Ej: Pagar cuentas, revisar pedidos..." required autocomplete="off">
         </div>
 
         <div class="field">
@@ -618,6 +838,14 @@
           <div class="seg-group">
             <button type="button" class="seg-btn active" data-cyclic="true">🔁 Diaria (cíclica)</button>
             <button type="button" class="seg-btn" data-cyclic="false">📌 Solo una vez</button>
+          </div>
+        </div>
+
+        <div class="field" id="dateField" style="display:none;">
+          <label for="dateInput">Fecha (opcional — aparece el día que toca)</label>
+          <div class="time-row">
+            <input type="date" id="dateInput">
+            <button type="button" class="clear-time" id="clearDateBtn">Sin fecha</button>
           </div>
         </div>
 
@@ -686,16 +914,54 @@
 
     let tasks = [];
     let logs = {};
-    let openGroups = {}; // Por defecto los grupos parten comprimidos (false)
+    let openGroups = {};
     let currentFilter = 'all';
     let sortMode = 'time';
     let currentStatsTab = 'stats';
+    let mindsetOffset = 0;
 
     let formCyclic = true;
     let formPriority = 'med';
 
     const priorityWeight = { high: 1, med: 2, low: 3 };
     const priorityLabels = { high: 'Alta', med: 'Media', low: 'Baja' };
+
+    const MINDSET = {
+      start: [
+        'Nadie va a venir a hacer el trabajo por ti. Empieza por la tarea que más estás evitando.',
+        'La motivación aparece después de empezar, no antes. Cierra la primera tarea ahora.',
+        'Un día sin avance es una decisión. No negocies con la flojera en los primeros 10 minutos.',
+        'La disciplina pesa gramos; el arrepentimiento pesa toneladas. Ejecuta el primer paso.',
+        'Tu estándar se demuestra cuando no tienes ganas. Abre la lista y cumple.'
+      ],
+      mid: [
+        'Ya rompiste la inercia. No bajes el ritmo por haber hecho lo fácil.',
+        'La constancia supera al talento cuando el talento se distrae. Sigue avanzando.',
+        'Haz lo que prometiste hacer, no lo que se siente cómodo en este momento.',
+        'Cada tarea marcada es evidencia real de que tienes control sobre tu tiempo.',
+        'No busques días perfectos; busca días en los que no falles en lo importante.'
+      ],
+      close: [
+        'Estás en la recta final. Los amateurs sueltan el paso cuando ven la meta; tú cierras.',
+        'Terminar lo que empiezas es el hábito que construye respeto propio. Remata el día.',
+        'Falta poco. No dejes para mañana lo que puedes liquidar en los próximos minutos.',
+        'La diferencia entre avanzar y estancarse está en esas últimas tareas que dan pereza.'
+      ],
+      done: [
+        'Cumpliste tu palabra contigo mismo. Descansa con la conciencia limpia; mañana se repite.',
+        'Trabajo terminado. Así se construyen resultados reales: un día completo a la vez.',
+        'Ejecutaste el plan sin excusas. Ese es el estándar que debes proteger.'
+      ],
+      affirmations: [
+        'Soy alguien que cumple lo que se propone, incluso cuando el día se complica.',
+        'Confío en mi criterio y respondo con hechos, no con excusas.',
+        'Controlo mi enfoque, mi tiempo y mis decisiones con calma y firmeza.',
+        'Cada día sostengo un estándar más alto a través de acciones concretas.',
+        'No dependo de mi estado de ánimo para ejecutar lo que es importante.',
+        'Resuelvo los problemas de frente y termino lo que comienzo.',
+        'Mi disciplina diaria está construyendo la vida y el futuro que quiero.'
+      ]
+    };
 
     function getDateKey(date = new Date()) {
       return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -704,6 +970,11 @@
     function parseDateKey(key) {
       const [y, m, d] = key.split('-').map(Number);
       return new Date(y, m - 1, d);
+    }
+
+    function formatShortDate(key) {
+      const d = parseDateKey(key);
+      return d.toLocaleDateString('es-CL', { day: 'numeric', month: 'short' }).replace('.', '');
     }
 
     function getNowTime() {
@@ -777,9 +1048,167 @@
       }
     }
 
-    function sortTaskArray(arr) {
+    function isFutureTask(t, today) {
+      return !t.cyclic && t.dueDate && t.dueDate > today;
+    }
+
+    // Racha: días consecutivos con >= 70% de cumplimiento
+    function getCurrentStreak(todayPct, todayTotal) {
+      const todayKey = getDateKey();
+      let streak = 0;
+      const cursor = parseDateKey(todayKey);
+
+      if (todayTotal > 0 && todayPct >= 70) {
+        streak++;
+      }
+
+      cursor.setDate(cursor.getDate() - 1);
+      for (let i = 0; i < 365; i++) {
+        const k = getDateKey(cursor);
+        const day = logs[k];
+        if (!day) break;
+        const done = (day.completed || []).length;
+        const missed = (day.missed || []).length;
+        const total = done + missed;
+        if (total === 0 || (done / total) < 0.7) break;
+        streak++;
+        cursor.setDate(cursor.getDate() - 1);
+      }
+      return streak;
+    }
+
+    function getLast7DaysData(todayDone, todayTotal) {
+      const todayKey = getDateKey();
+      const days = [];
+      let sumPct = 0;
+      let countedDays = 0;
+
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const key = getDateKey(d);
+        const label = d.toLocaleDateString('es-CL', { weekday: 'narrow' });
+        let pct = null;
+
+        if (key === todayKey) {
+          if (todayTotal > 0) pct = Math.round((todayDone / todayTotal) * 100);
+        } else if (logs[key]) {
+          const done = (logs[key].completed || []).length;
+          const missed = (logs[key].missed || []).length;
+          const total = done + missed;
+          if (total > 0) pct = Math.round((done / total) * 100);
+        }
+
+        if (pct !== null) {
+          sumPct += pct;
+          countedDays++;
+        }
+        days.push({ key, label, pct, isToday: key === todayKey });
+      }
+
+      return {
+        days,
+        avgPct: countedDays > 0 ? Math.round(sumPct / countedDays) : null
+      };
+    }
+
+    function renderMindset(pct, total) {
+      const box = document.getElementById('mindsetBox');
+      const tag = document.getElementById('mindsetTag');
+      const text = document.getElementById('mindsetText');
+
+      // Alterna entre mensaje de fase y afirmación al tocar
+      const showAffirmation = mindsetOffset % 2 === 1;
+      const daySeed = new Date().getDate() + new Date().getMonth() * 31;
+      const idx = daySeed + Math.floor(mindsetOffset / 2);
+
+      box.className = 'mindset-box';
+
+      if (showAffirmation) {
+        box.classList.add('phase-aff');
+        tag.textContent = 'AFIRMACIÓN';
+        text.textContent = `"${MINDSET.affirmations[idx % MINDSET.affirmations.length]}"`;
+        return;
+      }
+
+      if (total > 0 && pct === 100) {
+        box.classList.add('phase-done');
+        tag.textContent = 'DÍA CUMPLIDO';
+        text.textContent = MINDSET.done[idx % MINDSET.done.length];
+      } else if (pct >= 60) {
+        box.classList.add('phase-close');
+        tag.textContent = 'CIERRE';
+        text.textContent = MINDSET.close[idx % MINDSET.close.length];
+      } else if (pct > 0) {
+        box.classList.add('phase-mid');
+        tag.textContent = 'IMPULSO';
+        text.textContent = MINDSET.mid[idx % MINDSET.mid.length];
+      } else {
+        box.classList.add('phase-start');
+        tag.textContent = 'DISCIPLINA';
+        text.textContent = MINDSET.start[idx % MINDSET.start.length];
+      }
+    }
+
+    function renderProgressPanel(todayTasks) {
+      const total = todayTasks.length;
+      const completed = todayTasks.filter(t => t.done).length;
+      const pct = total ? Math.round((completed / total) * 100) : 0;
+
+      document.getElementById('progressText').textContent = `${completed} / ${total} (${pct}%)`;
+      const fill = document.getElementById('progressFill');
+      fill.style.width = `${pct}%`;
+      fill.classList.toggle('complete', total > 0 && pct === 100);
+
+      // Racha
+      const streak = getCurrentStreak(pct, total);
+      const streakPill = document.getElementById('streakPill');
+      streakPill.textContent = `🔥 ${streak}d`;
+      streakPill.classList.toggle('cold', streak === 0);
+
+      // Sub-métrica: Diarias
+      const cyclic = todayTasks.filter(t => t.cyclic);
+      const cyclicDone = cyclic.filter(t => t.done).length;
+      const cyclicPct = cyclic.length ? Math.round((cyclicDone / cyclic.length) * 100) : 0;
+      document.getElementById('mCyclicVal').textContent = `${cyclicDone}/${cyclic.length}`;
+      const mCyclicFill = document.getElementById('mCyclicFill');
+      mCyclicFill.style.width = `${cyclicPct}%`;
+
+      // Sub-métrica: Alta prioridad
+      const high = todayTasks.filter(t => t.priority === 'high');
+      const highDone = high.filter(t => t.done).length;
+      const highPct = high.length ? Math.round((highDone / high.length) * 100) : 100;
+      document.getElementById('mHighVal').textContent = high.length ? `${highDone}/${high.length}` : '0/0';
+      const mHighFill = document.getElementById('mHighFill');
+      mHighFill.style.width = `${high.length ? highPct : 0}%`;
+      mHighFill.className = 'metric-fill' + (high.length > 0 && highDone < high.length ? ' high-pending' : '');
+
+      // Sub-métrica: Ritmo 7 días
+      const week = getLast7DaysData(completed, total);
+      const mWeekVal = document.getElementById('mWeekVal');
+      const mWeekFill = document.getElementById('mWeekFill');
+      if (week.avgPct === null) {
+        mWeekVal.textContent = '--';
+        mWeekFill.style.width = '0%';
+        mWeekFill.className = 'metric-fill';
+      } else {
+        mWeekVal.textContent = `${week.avgPct}%`;
+        mWeekFill.style.width = `${week.avgPct}%`;
+        mWeekFill.className = 'metric-fill' + (week.avgPct < 50 ? ' high-pending' : week.avgPct < 80 ? ' mid' : '');
+      }
+
+      renderMindset(pct, total);
+    }
+
+    function sortTaskArray(arr, isUpcomingView = false) {
       return arr.sort((a, b) => {
         if (a.done !== b.done) return a.done ? 1 : -1;
+
+        if (isUpcomingView) {
+          const dDiff = (a.dueDate || '').localeCompare(b.dueDate || '');
+          if (dDiff !== 0) return dDiff;
+        }
+
         if (sortMode === 'time') {
           if (a.time && b.time) return a.time.localeCompare(b.time);
           if (a.time) return -1;
@@ -796,7 +1225,18 @@
       });
     }
 
-    function renderTaskCard(t) {
+    function renderDateBadge(t, today) {
+      if (t.cyclic || !t.dueDate) return '';
+      if (t.dueDate < today && !t.done) {
+        return `<span class="badge overdue">⚠️ Venció ${formatShortDate(t.dueDate)}</span>`;
+      }
+      if (t.dueDate === today) {
+        return `<span class="badge due">📅 Hoy</span>`;
+      }
+      return `<span class="badge due">📅 ${formatShortDate(t.dueDate)}</span>`;
+    }
+
+    function renderTaskCard(t, today) {
       return `
         <article class="task-card p-${t.priority} ${t.done ? 'done' : ''}">
           <button class="check-btn" onclick="toggleTask('${t.id}')" aria-label="Marcar completada">
@@ -805,6 +1245,7 @@
           <div class="task-body" onclick="openEditModal('${t.id}')">
             <div class="task-title">${escapeHtml(t.title)}</div>
             <div class="task-meta">
+              ${renderDateBadge(t, today)}
               ${t.time ? `<span class="badge time">🕒 ${t.time}</span>` : ''}
               <span class="badge ${t.cyclic ? 'cyclic' : ''}">${t.cyclic ? '🔁 Diaria' : '📌 Única'}</span>
               <span class="badge b-${t.priority}">${priorityLabels[t.priority]}</span>
@@ -816,30 +1257,41 @@
 
     function render() {
       updateDateHeader();
+      const today = getDateKey();
 
-      const total = tasks.length;
-      const completed = tasks.filter(t => t.done).length;
-      const pct = total ? Math.round((completed / total) * 100) : 0;
-      document.getElementById('progressText').textContent = `${completed} / ${total} (${pct}%)`;
-      document.getElementById('progressFill').style.width = `${pct}%`;
+      const todayTasks = tasks.filter(t => !isFutureTask(t, today));
+      const upcomingTasks = tasks.filter(t => isFutureTask(t, today));
 
-      let visible = tasks.filter(t => {
-        if (currentFilter === 'pending') return !t.done;
-        if (currentFilter === 'cyclic') return t.cyclic;
-        if (currentFilter === 'once') return !t.cyclic;
-        if (currentFilter === 'high') return t.priority === 'high';
-        return true;
-      });
+      const upcomingChip = document.getElementById('upcomingChip');
+      upcomingChip.textContent = upcomingTasks.length ? `📅 Próximas (${upcomingTasks.length})` : '📅 Próximas';
+
+      renderProgressPanel(todayTasks);
+
+      let visible = [];
+      const isUpcomingView = currentFilter === 'upcoming';
+
+      if (isUpcomingView) {
+        visible = upcomingTasks;
+      } else {
+        visible = todayTasks.filter(t => {
+          if (currentFilter === 'pending') return !t.done;
+          if (currentFilter === 'cyclic') return t.cyclic;
+          if (currentFilter === 'once') return !t.cyclic;
+          if (currentFilter === 'high') return t.priority === 'high';
+          return true;
+        });
+      }
 
       document.getElementById('countLabel').textContent = `${visible.length} ${visible.length === 1 ? 'tarea' : 'tareas'}`;
       const list = document.getElementById('taskList');
 
       if (!visible.length) {
-        list.innerHTML = `<div class="empty">No hay tareas en esta vista.<br>Toca <strong>+</strong> para agregar una.</div>`;
+        list.innerHTML = isUpcomingView
+          ? `<div class="empty">No tienes tareas agendadas para días futuros.<br>Al crear una tarea <strong>Única</strong> puedes elegir una fecha.</div>`
+          : `<div class="empty">No hay tareas en esta vista.<br>Toca <strong>+</strong> para agregar una.</div>`;
         return;
       }
 
-      // Separar agrupadas y sin grupo
       const grouped = {};
       const ungrouped = [];
 
@@ -855,10 +1307,9 @@
 
       let html = '';
 
-      // 1) Grupos comprimidos (ordenados alfabéticamente)
       const groupNames = Object.keys(grouped).sort((a, b) => a.localeCompare(b, 'es'));
       groupNames.forEach(name => {
-        const items = sortTaskArray(grouped[name]);
+        const items = sortTaskArray(grouped[name], isUpcomingView);
         const doneCount = items.filter(i => i.done).length;
         const allDone = doneCount === items.length;
         const isOpen = !!openGroups[name];
@@ -877,15 +1328,14 @@
               </div>
             </button>
             <div class="group-body ${isOpen ? '' : 'collapsed'}">
-              ${items.map(renderTaskCard).join('')}
+              ${items.map(t => renderTaskCard(t, today)).join('')}
             </div>
           </section>
         `;
       });
 
-      // 2) Tareas sueltas (sin grupo)
-      sortTaskArray(ungrouped).forEach(t => {
-        html += renderTaskCard(t);
+      sortTaskArray(ungrouped, isUpcomingView).forEach(t => {
+        html += renderTaskCard(t, today);
       });
 
       list.innerHTML = html;
@@ -925,7 +1375,6 @@
       render();
     };
 
-    // Calcula cuántos días consecutivos (hasta ayer) lleva sin completarse una tarea diaria
     function getConsecutiveMissedDays(taskId) {
       const todayKey = getDateKey();
       const pastDates = Object.keys(logs)
@@ -994,7 +1443,6 @@
           return;
         }
 
-        // Perfil general
         const sumDone = list.reduce((a, b) => a + b.done, 0);
         const sumMissed = list.reduce((a, b) => a + b.missed, 0);
         const sumTotal = sumDone + sumMissed;
@@ -1009,7 +1457,7 @@
           if (globalPct >= 80) {
             profileClass = 'good';
             profileTitle = `🟢 Vas muy bien (${globalPct}%)`;
-            profileSub = `Has cumplido ${sumDone} de ${sumTotal} registros diarios. Mantén ese ritmo.`;
+            profileSub = `Has cumplido ${sumDone} de ${sumTotal} registros diarios. Mantén ese estándar.`;
           } else if (globalPct >= 50) {
             profileClass = 'mid';
             profileTitle = `🟡 Vas bien, pero ojo (${globalPct}%)`;
@@ -1021,7 +1469,34 @@
           }
         }
 
-        // Alertas de días seguidos sin completar (solo tareas activas que hoy siguen sin hacerse)
+        // Gráfico 7 días
+        const today = getDateKey();
+        const todayTasks = tasks.filter(t => !isFutureTask(t, today));
+        const week = getLast7DaysData(todayTasks.filter(t => t.done).length, todayTasks.length);
+        const weekHtml = `
+          <div class="week-box">
+            <div class="week-title">
+              <span>Últimos 7 días</span>
+              <strong>Promedio: ${week.avgPct !== null ? week.avgPct + '%' : '--'}</strong>
+            </div>
+            <div class="week-bars">
+              ${week.days.map(d => {
+                const h = d.pct !== null ? Math.max(d.pct, 4) : 0;
+                const cls = d.pct === null ? '' : d.pct < 50 ? 'bad' : d.pct < 80 ? 'mid' : '';
+                return `
+                  <div class="week-col ${d.isToday ? 'is-today' : ''}">
+                    <span class="week-pct">${d.pct !== null ? d.pct + '%' : '·'}</span>
+                    <div class="week-bar-track">
+                      <div class="week-bar-fill ${cls}" style="height:${h}%"></div>
+                    </div>
+                    <span class="week-day">${d.label}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+
         const lagging = list.filter(i => i.active && !i.doneToday && i.consecutiveMissed > 0);
         const streakAlertsHtml = lagging.slice(0, 3).map(item => `
           <div class="streak-alert">
@@ -1060,6 +1535,7 @@
             <div class="profile-title">${profileTitle}</div>
             <div class="profile-sub">${profileSub}</div>
           </div>
+          ${weekHtml}
           ${streakAlertsHtml}
           <div style="font-size:0.8rem;color:var(--muted);margin:12px 0 10px;">
             Detalle por tarea diaria · Total cumplidas: <strong>${totalCompletedAll}</strong>
@@ -1110,6 +1586,15 @@
       }
     }
 
+    document.getElementById('mindsetBox').addEventListener('click', () => {
+      mindsetOffset++;
+      const today = getDateKey();
+      const todayTasks = tasks.filter(t => !isFutureTask(t, today));
+      const total = todayTasks.length;
+      const pct = total ? Math.round((todayTasks.filter(t => t.done).length / total) * 100) : 0;
+      renderMindset(pct, total);
+    });
+
     const statsModal = document.getElementById('statsModal');
     document.getElementById('statsBtn').addEventListener('click', () => {
       renderStatsModal();
@@ -1130,6 +1615,8 @@
     const taskModal = document.getElementById('taskModal');
     const titleInput = document.getElementById('titleInput');
     const groupInput = document.getElementById('groupInput');
+    const dateField = document.getElementById('dateField');
+    const dateInput = document.getElementById('dateInput');
     const timeInput = document.getElementById('timeInput');
     const taskIdInput = document.getElementById('taskId');
     const deleteBtn = document.getElementById('deleteBtn');
@@ -1148,6 +1635,7 @@
       document.querySelectorAll('[data-priority]').forEach(btn => {
         btn.classList.toggle('active', formPriority === btn.dataset.priority);
       });
+      dateField.style.display = formCyclic ? 'none' : 'block';
     }
 
     function openNewModal() {
@@ -1156,8 +1644,9 @@
       taskIdInput.value = '';
       titleInput.value = '';
       groupInput.value = '';
+      dateInput.value = '';
       timeInput.value = '';
-      formCyclic = true;
+      formCyclic = currentFilter === 'upcoming' ? false : true;
       formPriority = 'med';
       deleteBtn.style.display = 'none';
       syncFormButtons();
@@ -1173,6 +1662,7 @@
       taskIdInput.value = t.id;
       titleInput.value = t.title;
       groupInput.value = t.group || '';
+      dateInput.value = t.dueDate || '';
       timeInput.value = t.time || '';
       formCyclic = t.cyclic;
       formPriority = t.priority;
@@ -1194,6 +1684,7 @@
     document.querySelectorAll('[data-priority]').forEach(btn => {
       btn.addEventListener('click', () => { formPriority = btn.dataset.priority; syncFormButtons(); });
     });
+    document.getElementById('clearDateBtn').addEventListener('click', () => { dateInput.value = ''; });
     document.getElementById('clearTimeBtn').addEventListener('click', () => { timeInput.value = ''; });
 
     document.getElementById('taskForm').addEventListener('submit', e => {
@@ -1203,6 +1694,7 @@
 
       const id = taskIdInput.value;
       const group = groupInput.value.trim();
+      const dueDate = formCyclic ? '' : (dateInput.value || '');
       const time = timeInput.value || '';
 
       if (id) {
@@ -1211,6 +1703,7 @@
           t.title = title;
           t.group = group;
           t.cyclic = formCyclic;
+          t.dueDate = dueDate;
           t.priority = formPriority;
           t.time = time;
         }
@@ -1220,6 +1713,7 @@
           title,
           group,
           cyclic: formCyclic,
+          dueDate,
           priority: formPriority,
           time,
           done: false,
