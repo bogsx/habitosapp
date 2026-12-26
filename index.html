@@ -342,7 +342,7 @@
       margin-bottom: 6px;
     }
 
-    input[type="text"], input[type="time"], input[type="date"] {
+    input[type="text"], input[type="time"], input[type="date"], input[type="number"] {
       width: 100%;
       background: var(--bg);
       border: 1px solid var(--border);
@@ -372,16 +372,21 @@
       font-weight: 500;
       cursor: pointer;
     }
+    .seg-btn.small {
+      padding: 8px 6px;
+      font-size: 0.82rem;
+    }
     .seg-btn.active { border-color: var(--accent); color: var(--text); background: rgba(16,185,129,0.15); }
     .seg-btn.active.p-high { border-color: var(--high); background: rgba(239,68,68,0.15); color: #fca5a5; }
     .seg-btn.active.p-med  { border-color: var(--med);  background: rgba(245,158,11,0.15); color: #fcd34d; }
     .seg-btn.active.p-low  { border-color: var(--low);  background: rgba(59,130,246,0.15); color: #93c5fd; }
 
-    /* Selector de días */
+    /* Selector de días y ciclos */
     .days-grid {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
       gap: 6px;
+      margin-top: 10px;
     }
     .day-btn {
       background: var(--bg);
@@ -401,8 +406,9 @@
     }
     .days-shortcuts {
       display: flex;
+      flex-wrap: wrap;
       gap: 10px;
-      margin-top: 6px;
+      margin-top: 8px;
     }
     .days-shortcut-btn {
       background: none;
@@ -411,6 +417,44 @@
       font-size: 0.74rem;
       text-decoration: underline;
       cursor: pointer;
+    }
+
+    .cycle-panel {
+      margin-top: 10px;
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .cycle-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .cycle-grid label, .cycle-start-wrap label {
+      font-size: 0.76rem;
+      margin-bottom: 4px;
+    }
+    .cycle-presets {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .preset-chip {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 0;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .preset-chip:active {
+      border-color: var(--accent);
+      color: #34d399;
     }
 
     .time-row { display: flex; gap: 8px; }
@@ -845,20 +889,50 @@
         </div>
 
         <div class="field" id="daysField">
-          <label>¿Qué días se hace?</label>
-          <div class="days-grid" id="daysGrid">
-            <button type="button" class="day-btn" data-day="1">Lu</button>
-            <button type="button" class="day-btn" data-day="2">Ma</button>
-            <button type="button" class="day-btn" data-day="3">Mi</button>
-            <button type="button" class="day-btn" data-day="4">Ju</button>
-            <button type="button" class="day-btn" data-day="5">Vi</button>
-            <button type="button" class="day-btn" data-day="6">Sá</button>
-            <button type="button" class="day-btn" data-day="0">Do</button>
+          <label>Repetición</label>
+          <div class="seg-group">
+            <button type="button" class="seg-btn small active" data-cycletype="days">Días fijos</button>
+            <button type="button" class="seg-btn small" data-cycletype="interval">Ciclo (ej. 3x1)</button>
           </div>
-          <div class="days-shortcuts">
-            <button type="button" class="days-shortcut-btn" data-preset="all">Todos</button>
-            <button type="button" class="days-shortcut-btn" data-preset="weekdays">Lu–Vi</button>
-            <button type="button" class="days-shortcut-btn" data-preset="weekend">Sá–Do</button>
+
+          <div id="fixedDaysWrap">
+            <div class="days-grid" id="daysGrid">
+              <button type="button" class="day-btn" data-day="1">Lu</button>
+              <button type="button" class="day-btn" data-day="2">Ma</button>
+              <button type="button" class="day-btn" data-day="3">Mi</button>
+              <button type="button" class="day-btn" data-day="4">Ju</button>
+              <button type="button" class="day-btn" data-day="5">Vi</button>
+              <button type="button" class="day-btn" data-day="6">Sá</button>
+              <button type="button" class="day-btn" data-day="0">Do</button>
+            </div>
+            <div class="days-shortcuts">
+              <button type="button" class="days-shortcut-btn" data-preset="all">Todos</button>
+              <button type="button" class="days-shortcut-btn" data-preset="weekdays">Lu–Vi</button>
+              <button type="button" class="days-shortcut-btn" data-preset="weekend">Sá–Do</button>
+            </div>
+          </div>
+
+          <div id="intervalWrap" class="cycle-panel" style="display:none;">
+            <div class="cycle-presets">
+              <button type="button" class="preset-chip" data-on="3" data-off="1">3x1</button>
+              <button type="button" class="preset-chip" data-on="2" data-off="1">2x1</button>
+              <button type="button" class="preset-chip" data-on="4" data-off="1">4x1</button>
+              <button type="button" class="preset-chip" data-on="1" data-off="1">1x1</button>
+            </div>
+            <div class="cycle-grid">
+              <div>
+                <label for="onDaysInput">Días activos</label>
+                <input type="number" id="onDaysInput" min="1" max="30" value="3">
+              </div>
+              <div>
+                <label for="offDaysInput">Días descanso</label>
+                <input type="number" id="offDaysInput" min="1" max="30" value="1">
+              </div>
+            </div>
+            <div class="cycle-start-wrap">
+              <label for="cycleStartInput">Empieza el (Día 1 del ciclo)</label>
+              <input type="date" id="cycleStartInput">
+            </div>
           </div>
         </div>
 
@@ -945,6 +1019,7 @@
     let mindsetOffset = 0;
 
     let formCyclic = true;
+    let formCycleType = 'days'; // 'days' | 'interval'
     let formPriority = 'med';
     let formDays = [...ALL_DAYS];
 
@@ -997,6 +1072,13 @@
       return new Date(y, m - 1, d);
     }
 
+    function diffDays(startKey, endDateObj) {
+      const [sy, sm, sd] = startKey.split('-').map(Number);
+      const startUtc = Date.UTC(sy, sm - 1, sd);
+      const endUtc = Date.UTC(endDateObj.getFullYear(), endDateObj.getMonth(), endDateObj.getDate());
+      return Math.floor((endUtc - startUtc) / 86400000);
+    }
+
     function formatShortDate(key) {
       const d = parseDateKey(key);
       return d.toLocaleDateString('es-CL', { day: 'numeric', month: 'short' }).replace('.', '');
@@ -1021,11 +1103,29 @@
 
     function isScheduledForDate(t, dateObj) {
       if (!t.cyclic) return false;
-      if (!Array.isArray(t.days) || t.days.length === 0) return true; // Compatibilidad con tareas antiguas
+      if (t.cycleType === 'interval') {
+        const startKey = t.cycleStart || t.createdAt || getDateKey();
+        const diff = diffDays(startKey, dateObj);
+        if (diff < 0) return false;
+        const on = Math.max(1, Number(t.onDays) || 3);
+        const off = Math.max(1, Number(t.offDays) || 1);
+        return (diff % (on + off)) < on;
+      }
+      if (!Array.isArray(t.days) || t.days.length === 0) return true;
       return t.days.includes(dateObj.getDay());
     }
 
-    function formatDaysLabel(t) {
+    function formatDaysLabel(t, refDateObj = new Date()) {
+      if (t.cycleType === 'interval') {
+        const on = Math.max(1, Number(t.onDays) || 3);
+        const off = Math.max(1, Number(t.offDays) || 1);
+        const startKey = t.cycleStart || t.createdAt || getDateKey();
+        const diff = diffDays(startKey, refDateObj);
+        if (diff < 0) return `${on}x${off} · desde ${formatShortDate(startKey)}`;
+        const pos = diff % (on + off);
+        if (pos < on) return `${on}x${off} · Día ${pos + 1}/${on}`;
+        return `${on}x${off} · descanso`;
+      }
       if (!Array.isArray(t.days) || t.days.length === 0 || t.days.length === 7) return 'Diaria';
       const ordered = ALL_DAYS.filter(d => t.days.includes(d));
       const key = ordered.join(',');
@@ -1214,6 +1314,7 @@
     }
 
     function renderTaskCard(t, todayKey, isOffDay = false) {
+      const todayObj = parseDateKey(todayKey);
       return `
         <article class="task-card p-${t.priority} ${t.done && !isOffDay ? 'done' : ''} ${isOffDay ? 'off-day' : ''}">
           <button class="check-btn" onclick="toggleTask('${t.id}')" aria-label="Marcar completada" ${isOffDay ? 'disabled' : ''}>
@@ -1224,7 +1325,7 @@
             <div class="task-meta">
               ${renderDateBadge(t, todayKey)}
               ${t.time ? `<span class="badge time">🕒 ${t.time}</span>` : ''}
-              <span class="badge ${t.cyclic ? 'cyclic' : ''}">${t.cyclic ? '🔁 ' + formatDaysLabel(t) : '📌 Única'}</span>
+              <span class="badge ${t.cyclic ? 'cyclic' : ''}">${t.cyclic ? '🔁 ' + formatDaysLabel(t, todayObj) : '📌 Única'}</span>
               <span class="badge b-${t.priority}">${priorityLabels[t.priority]}</span>
             </div>
           </div>
@@ -1643,7 +1744,6 @@
       }
     }
 
-    // Delegación de clic para rotar el mensaje motivacional dentro del modal
     document.getElementById('statsContent').addEventListener('click', e => {
       if (e.target.closest('#mindsetBox')) {
         mindsetOffset++;
@@ -1672,6 +1772,11 @@
     const titleInput = document.getElementById('titleInput');
     const groupInput = document.getElementById('groupInput');
     const daysField = document.getElementById('daysField');
+    const fixedDaysWrap = document.getElementById('fixedDaysWrap');
+    const intervalWrap = document.getElementById('intervalWrap');
+    const onDaysInput = document.getElementById('onDaysInput');
+    const offDaysInput = document.getElementById('offDaysInput');
+    const cycleStartInput = document.getElementById('cycleStartInput');
     const dateField = document.getElementById('dateField');
     const dateInput = document.getElementById('dateInput');
     const timeInput = document.getElementById('timeInput');
@@ -1689,6 +1794,9 @@
       document.querySelectorAll('[data-cyclic]').forEach(btn => {
         btn.classList.toggle('active', String(formCyclic) === btn.dataset.cyclic);
       });
+      document.querySelectorAll('[data-cycletype]').forEach(btn => {
+        btn.classList.toggle('active', formCycleType === btn.dataset.cycletype);
+      });
       document.querySelectorAll('[data-priority]').forEach(btn => {
         btn.classList.toggle('active', formPriority === btn.dataset.priority);
       });
@@ -1697,6 +1805,8 @@
         btn.classList.toggle('active', formDays.includes(d));
       });
       daysField.style.display = formCyclic ? 'block' : 'none';
+      fixedDaysWrap.style.display = formCycleType === 'days' ? 'block' : 'none';
+      intervalWrap.style.display = formCycleType === 'interval' ? 'block' : 'none';
       dateField.style.display = formCyclic ? 'none' : 'block';
     }
 
@@ -1709,8 +1819,12 @@
       dateInput.value = '';
       timeInput.value = '';
       formCyclic = currentFilter === 'upcoming' ? false : true;
+      formCycleType = 'days';
       formPriority = 'med';
       formDays = [...ALL_DAYS];
+      onDaysInput.value = 3;
+      offDaysInput.value = 1;
+      cycleStartInput.value = getDateKey();
       deleteBtn.style.display = 'none';
       syncFormButtons();
       taskModal.classList.add('open');
@@ -1728,8 +1842,12 @@
       dateInput.value = t.dueDate || '';
       timeInput.value = t.time || '';
       formCyclic = t.cyclic;
+      formCycleType = t.cycleType === 'interval' ? 'interval' : 'days';
       formPriority = t.priority;
       formDays = Array.isArray(t.days) && t.days.length ? [...t.days] : [...ALL_DAYS];
+      onDaysInput.value = t.onDays || 3;
+      offDaysInput.value = t.offDays || 1;
+      cycleStartInput.value = t.cycleStart || t.createdAt || getDateKey();
       deleteBtn.style.display = 'block';
       syncFormButtons();
       taskModal.classList.add('open');
@@ -1744,6 +1862,9 @@
 
     document.querySelectorAll('[data-cyclic]').forEach(btn => {
       btn.addEventListener('click', () => { formCyclic = btn.dataset.cyclic === 'true'; syncFormButtons(); });
+    });
+    document.querySelectorAll('[data-cycletype]').forEach(btn => {
+      btn.addEventListener('click', () => { formCycleType = btn.dataset.cycletype; syncFormButtons(); });
     });
     document.querySelectorAll('[data-priority]').forEach(btn => {
       btn.addEventListener('click', () => { formPriority = btn.dataset.priority; syncFormButtons(); });
@@ -1768,6 +1889,12 @@
         syncFormButtons();
       });
     });
+    document.querySelectorAll('.preset-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        onDaysInput.value = btn.dataset.on;
+        offDaysInput.value = btn.dataset.off;
+      });
+    });
 
     document.getElementById('clearDateBtn').addEventListener('click', () => { dateInput.value = ''; });
     document.getElementById('clearTimeBtn').addEventListener('click', () => { timeInput.value = ''; });
@@ -1780,7 +1907,11 @@
       const id = taskIdInput.value;
       const group = groupInput.value.trim();
       const dueDate = formCyclic ? '' : (dateInput.value || '');
-      const days = formCyclic ? [...formDays] : [];
+      const cycleType = formCyclic ? formCycleType : 'days';
+      const days = formCyclic && cycleType === 'days' ? [...formDays] : [];
+      const onDays = formCyclic && cycleType === 'interval' ? Math.max(1, Number(onDaysInput.value) || 3) : 3;
+      const offDays = formCyclic && cycleType === 'interval' ? Math.max(1, Number(offDaysInput.value) || 1) : 1;
+      const cycleStart = formCyclic && cycleType === 'interval' ? (cycleStartInput.value || getDateKey()) : '';
       const time = timeInput.value || '';
 
       if (id) {
@@ -1789,7 +1920,11 @@
           t.title = title;
           t.group = group;
           t.cyclic = formCyclic;
+          t.cycleType = cycleType;
           t.days = days;
+          t.onDays = onDays;
+          t.offDays = offDays;
+          t.cycleStart = cycleStart;
           t.dueDate = dueDate;
           t.priority = formPriority;
           t.time = time;
@@ -1800,7 +1935,11 @@
           title,
           group,
           cyclic: formCyclic,
+          cycleType,
           days,
+          onDays,
+          offDays,
+          cycleStart,
           dueDate,
           priority: formPriority,
           time,
